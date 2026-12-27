@@ -86,7 +86,9 @@
   </script>
   
 /* Glasoptik auf Bildern ohne Cursor (nur auf Geräten mit Maus) */
-    @media (hover: hover) {
+    @media (hover: hover) 
+  <style>
+  {
       .work-card button > div:first-child { position: relative; }
       .work-card button > div:first-child::after {
         content: '';
