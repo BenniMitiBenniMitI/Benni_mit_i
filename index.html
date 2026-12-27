@@ -84,7 +84,38 @@
       }
     };
   </script>
+  
+/* Glasoptik auf Bildern ohne Cursor (nur auf Geräten mit Maus) */
+    @media (hover: hover) {
+      .work-card button > div:first-child { position: relative; }
+      .work-card button > div:first-child::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 45%, rgba(255,255,255,.14));
+        border: 1px solid rgba(255,255,255,.3);
+        -webkit-backdrop-filter: blur(4px) saturate(1.2);
+        backdrop-filter: blur(4px) saturate(1.2);
+        transition: opacity .3s ease;
+      }
+      .work-card:hover button > div:first-child::after,
+      .work-card button:focus-visible > div:first-child::after { opacity: 0; }
+    }
 
+    /* Geöffnetes Bild: Seite dahinter abgedunkelt und in Glasoptik */
+    #lightbox {
+      --bg-canvas: rgba(13,13,13,.45);
+      --bg-surface: transparent;
+      --fg-ink: #F2F2EE;
+      --fg-muted: #C4C4BE;
+      --border-line: rgba(255,255,255,.18);
+      color: var(--fg-ink);
+      background: rgba(5,5,5,.68) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      backdrop-filter: blur(18px) saturate(1.3);
+    }
+  
   <style>
     /* Default: Purist Brutalism Dark-Mode */
     :root,
@@ -573,6 +604,22 @@
     });
 
     // ================= FILTER & GALLERY =================
+   
+    // "ALLE" zeigt 7 zufällige Bilder aus diesen Kategorien
+    const MIX_CATEGORIES = ['EVENT', 'COMMUNITY', 'PERSONA'];
+    let mixSelection = null;
+
+    function getMix() {
+      if (mixSelection) return mixSelection; // bleibt bis zum Neuladen gleich
+      const pool = WORKS_DATA.filter((w) => MIX_CATEGORIES.includes(w.category.trim().toUpperCase()));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      mixSelection = pool.slice(0, 7);
+      return mixSelection;
+    }
+    
     function renderFilters() {
       filterBar.innerHTML = '';
       CATEGORIES.forEach((cat) => {
@@ -591,7 +638,7 @@
         btn.addEventListener('click', () => {
           activeCategory = cat;
           filteredWorks = cat === 'ALLE'
-            ? [...WORKS_DATA]
+            ? getMix()
             : WORKS_DATA.filter((w) => w.category === cat);
           renderFilters();
           renderGallery();
@@ -799,7 +846,7 @@
       })
       .then((data) => {
         WORKS_DATA = data.works;
-        filteredWorks = [...WORKS_DATA];
+        filteredWorks = getMix();
         CATEGORIES = ['ALLE', ...data.categories];
         if (data.hero) document.getElementById('hero-img').src = data.hero;
         renderFilters();
