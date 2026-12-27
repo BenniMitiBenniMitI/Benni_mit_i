@@ -133,7 +133,17 @@
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
-
+    
+  /* Galerie: jedes Bild im Originalformat */
+    #gallery-grid { --row-height: 320px; }
+    .work-card { flex: var(--r) 1 calc(var(--r) * var(--row-height)); min-width: 0; }
+    .work-frame { aspect-ratio: var(--r); }
+    #gallery-grid::after { content: ''; flex: 1000000 1 0; }
+    @media (max-width: 639px) {
+      .work-card { flex-basis: 100%; }
+      #gallery-grid::after { display: none; }
+    }
+    
     /* Minimal scale on gallery hover */
     .work-img {
       transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -304,7 +314,7 @@
 
       <!-- Asymmetric Grid -->
       <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        <div id="gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6">
+        <div id="gallery-grid" class="flex flex-wrap
           <!-- Rendered by JS -->
         </div>
       </div>
@@ -498,11 +508,10 @@
     const COL_SPANS = [7, 5, 4, 8, 6, 6, 7, 5].map((n) => 'lg:col-span-' + n);
     // Klassen als Text, damit Tailwind sie erzeugt: lg:col-span-4 lg:col-span-5 lg:col-span-6 lg:col-span-7 lg:col-span-8
 
-    function aspectFor(work) {
-      if (work.aspectRatio) return work.aspectRatio;
-      const ratio = work.width / work.height;
-      if (ratio < 1) return 'aspect-[4/5]';
-      return ratio < 1.45 ? 'aspect-[4/3]' : 'aspect-[16/10]';
+    function ratioFor(work) {
+      if (work.width && work.height) return work.width / work.height;
+      const [w, h] = (work.aspectRatio?.match(/\d+/g) || [4, 3]).map(Number);
+      return w / h;
     }
 
     function esc(value) {
@@ -606,7 +615,8 @@
       filteredWorks.forEach((work, index) => {
         const article = document.createElement('article');
         const spanClass = activeCategory === 'ALLE' ? COL_SPANS[index % COL_SPANS.length] : 'lg:col-span-6';
-        article.className = `work-card border border-line bg-surface ${spanClass}`;
+        article.className = 'work-card border border-line bg-surface';
+        article.style.setProperty('--r', ratioFor(work));
 
         article.innerHTML = `
           <button
@@ -614,7 +624,7 @@
             class="group block w-full text-left cursor-pointer"
             aria-label="${esc(work.title)} öffnen"
           >
-            <div class="overflow-hidden border-b border-line bg-canvas ${aspectFor(work)}">
+            <div class="work-frame overflow-hidden border-b border-line bg-canvas">
               <img
                 src="${esc(work.thumb)}"
                 alt="${esc(work.alt)}"
@@ -623,8 +633,8 @@
                 onerror="this.src='https://placehold.co/1000x800/141414/F2F2EE?text=${encodeURIComponent(work.title).replace(/'/g, '%27')}';"
               />
             </div>
-            <div class="px-4 py-3 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors group-hover:bg-acid group-hover:text-accentink">
-              <span class="truncate font-bold">${esc(work.title)}</span>
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors group-hover:bg-acid group-hover:text-accentink">
+              <span class="truncate max-w-full font-bold">${esc(work.title)}</span>
               <span class="shrink-0 text-muted group-hover:text-accentink">${esc(work.category)} / ${esc(work.year)}</span>
             </div>
           </button>
