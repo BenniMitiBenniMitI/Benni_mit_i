@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BENNI_MIT_I — Sport, Event &amp; Editorial</title>
+  <meta name="description" content="Sport-, Event- und Editorialfotografie aus Leipzig." />
+  <meta name="robots" content="index, follow" />
+  <meta name="author" content="Benni_mit_i" />
+  <link rel="canonical" href="https://bennimitibennimiti.github.io/Benni_mit_i/" />
+
+  <!-- Open Graph / Social Meta Tags -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="de_DE" />
+  <meta property="og:title" content="BENNI_MIT_I — Sport, Event & Editorial" />
+  <meta property="og:description" content="Sport-, Event- und Editorialfotografie aus Leipzig." />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1400&q=85" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BENNI_MIT_I — Sport, Event & Editorial" />
+  <meta name="twitter:description" content="Sport-, Event- und Editorialfotografie aus Leipzig." />
+
+  <!-- JSON-LD Structured Data (SEO: Photographer) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Photographer",
+    "name": "BENNI_MIT_I",
+    "alternateName": "BENNI_MIT_I",
+    "description": "Sport-, Event- und Editorialfotografie aus Leipzig.",
+    "url": "https://bennimitibennimiti.github.io/Benni_mit_i/",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Leipzig",
+      "addressCountry": "DE"
+    },
+    "areaServed": "DACH",
+    "sameAs": [
+      "https://www.instagram.com/Benni_mit_i",
+      "https://www.linkedin.com/in/Benjamin-kawan-6354b22a3/"
+    ],
+    "knowsAbout": [
+      "Sportfotografie",
+      "Sporteventfotografie",
+      "Eventfotografie",
+      "Editorialfotografie"
+    ]
+  }
+  </script>
+
+  <!-- Google Fonts: Space Grotesk + JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        borderRadius: {
+          none: '0px',
+          DEFAULT: '0px',
+          sm: '0px',
+          md: '0px',
+          lg: '0px',
+          xl: '0px',
+          full: '0px'
+        },
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+          },
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            surface: 'var(--bg-surface)',
+            ink: 'var(--fg-ink)',
+            muted: 'var(--fg-muted)',
+            line: 'var(--border-line)',
+            acid: '#C8FF00',
+            accentink: '#0D0D0D'
+          }
+        }
+      }
+    };
+  </script>
+  
+  <style>
+    /* Default: Purist Brutalism Dark-Mode */
+    :root,
+    html[data-theme="dark"] {
+      --bg-canvas: #0D0D0D;
+      --bg-surface: #141414;
+      --fg-ink: #F2F2EE;
+      --fg-muted: #9E9E98;
+      --border-line: #2E2E2E;
+      --accent: #C8FF00;
+      --accent-ink: #0D0D0D;
+    }
+
+    /* Optional: Purist Brutalism Light-Mode */
+    html[data-theme="light"] {
+      --bg-canvas: #FFFFFF;
+      --bg-surface: #FFFFFF;
+      --fg-ink: #111111;
+      --fg-muted: #555550;
+      --border-line: #111111;
+      --accent: #C8FF00;
+      --accent-ink: #111111;
+    }
+
+    *, *::before, *::after {
+      border-radius: 0px !important;
+      box-sizing: border-box;
+      box-shadow: none !important;
+    }
+
+    html, body {
+      overflow-x: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--fg-ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    /* Accessible keyboard focus ring */
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    
+  /* Galerie: jedes Bild im Originalformat */
+    #gallery-grid { --row-height: 320px; }
+    .work-card { flex: var(--r) 1 calc(var(--r) * var(--row-height)); min-width: 0; }
+    .work-frame { aspect-ratio: var(--r); }
+    #gallery-grid::after { content: ''; flex: 1000000 1 0; }
+    @media (max-width: 639px) {
+      .work-card { flex-basis: 100%; }
+      #gallery-grid::after { display: none; }
+    }
+    
+    /* Glasoptik: Bild unter dem Cursor bleibt klar, alle anderen werden gläsern */
+    .work-frame { position: relative; }
+    .work-frame::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 45%, rgba(255,255,255,.12));
+      border: 1px solid rgba(255,255,255,.3);
+      -webkit-backdrop-filter: blur(6px) saturate(1.2);
+      backdrop-filter: blur(6px) saturate(1.2);
+      transition: opacity 0.3s ease;
+    }
+    @media (hover: hover) {
+      #gallery-grid:has(.work-card:hover) .work-card:not(:hover) .work-frame::after { opacity: 1; }
+      .work-card:hover { border-color: var(--accent); }
+    }
+
+    /* Geöffnetes Bild: Seite dahinter abgedunkelt und in Glasoptik */
+    #lightbox {
+      --bg-canvas: rgba(13,13,13,.45);
+      --bg-surface: transparent;
+      --fg-ink: #F2F2EE;
+      --fg-muted: #C4C4BE;
+      --border-line: rgba(255,255,255,.18);
+      color: var(--fg-ink);
+      background: rgba(5,5,5,.68);
+      -webkit-backdrop-filter: blur(18px) saturate(1.3);
+      backdrop-filter: blur(18px) saturate(1.3);
+    }
+
+    /* Minimal scale on gallery hover */
+    .work-img {
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+      will-change: transform;
+    }
+    .work-card:hover .work-img {
+      transform: scale(1.025);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+
+  <!-- Prevent theme flash on load -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mv-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+
+<body class="font-display text-ink selection:bg-acid selection:text-accentink">
+
+  <!-- Skip link for accessibility -->
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-0 focus:left-0 focus:z-[100] focus:bg-acid focus:text-accentink focus:border-b focus:border-r focus:border-line focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:font-bold focus:uppercase">
+    Zum Inhalt
+  </a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="sticky top-0 z-40 w-full bg-canvas border-b-2 border-line">
+    <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <a href="#top" class="flex items-center gap-3 shrink-0" aria-label="BENNI_MIT_I Startseite">
+        <span class="font-display font-bold text-lg tracking-[-0.04em] uppercase">BENNI_MIT_I</span>
+        <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.12em] text-muted border-l border-line pl-3">
+          LEP / DE
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Hauptnavigation" class="hidden md:flex items-center font-mono text-[11px] font-medium uppercase tracking-[0.1em]">
+        <a href="#arbeiten" class="px-5 h-14 flex items-center border-l border-line hover:bg-acid hover:text-accentink transition-colors">
+          ARBEITEN
+        </a>
+        <a href="#ueber" class="px-5 h-14 flex items-center border-l border-line hover:bg-acid hover:text-accentink transition-colors">
+          ÜBER
+        </a>
+        <a href="#kontakt" class="px-5 h-14 flex items-center border-l border-line hover:bg-acid hover:text-accentink transition-colors">
+          KONTAKT
+        </a>
+
+        <!-- Social Links -->
+        <div class="flex items-center h-14 border-l border-line text-muted">
+          <a href="https://www.instagram.com/Benni_mit_i" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="px-3.5 h-14 flex items-center border-r border-line hover:bg-acid hover:text-accentink transition-colors">IG</a>
+          <a href="https://www.linkedin.com/in/Benjamin-kawan-6354b22a3/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="px-3.5 h-14 flex items-center border-r border-line hover:bg-acid hover:text-accentink transition-colors">LI</a>
+        </div>
+
+        <!-- Theme Toggle Button -->
+        <button
+          type="button"
+          id="theme-toggle"
+          class="px-5 h-14 flex items-center border-r border-line bg-surface hover:bg-acid hover:text-accentink transition-colors cursor-pointer font-bold"
+          aria-label="Farbschema umschalten"
+        >
+          <span class="theme-label">LIGHT</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Controls -->
+      <div class="flex md:hidden items-center">
+        <button
+          type="button"
+          id="theme-toggle-mobile"
+          class="font-mono text-[11px] font-bold uppercase tracking-[0.08em] px-3 h-14 border-l border-line bg-surface hover:bg-acid hover:text-accentink transition-colors cursor-pointer"
+          aria-label="Farbschema umschalten"
+        >
+          <span class="theme-label">LIGHT</span>
+        </button>
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          class="font-mono text-[11px] font-bold uppercase tracking-[0.08em] px-3.5 h-14 border-l border-line bg-canvas hover:bg-acid hover:text-accentink transition-colors cursor-pointer"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          MENÜ
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Panel -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-line bg-surface">
+      <nav aria-label="Mobile Navigation" class="flex flex-col font-mono text-xs font-medium uppercase tracking-[0.1em]">
+        <a href="#arbeiten" class="mobile-nav-link px-5 py-4 border-b border-line hover:bg-acid hover:text-accentink">ARBEITEN</a>
+        <a href="#ueber" class="mobile-nav-link px-5 py-4 border-b border-line hover:bg-acid hover:text-accentink">ÜBER</a>
+        <a href="#kontakt" class="mobile-nav-link px-5 py-4 border-b border-line hover:bg-acid hover:text-accentink">KONTAKT</a>
+        <div class="grid grid-cols-2 text-center text-muted">
+          <a href="https://www.instagram.com/Benni_mit_i" target="_blank" rel="noopener noreferrer" class="py-3.5 border-r border-line hover:bg-acid hover:text-accentink">IG</a>
+          <a href="https://www.linkedin.com/in/Benjamin-kawan-6354b22a3/" target="_blank" rel="noopener noreferrer" class="py-3.5 hover:bg-acid hover:text-accentink">LI</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- ================= HERO ================= -->
+    <section id="top" class="border-b-2 border-line">
+      <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left: Typography -->
+        <div class="lg:col-span-5 p-6 sm:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-line flex flex-col justify-between gap-10">
+          <div class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+            01 / PORTFOLIO
+          </div>
+
+          <h1 class="font-display font-bold text-[clamp(2.75rem,6.2vw,5.25rem)] leading-[0.88] tracking-[-0.045em] uppercase">
+            SPORT.<br />
+            EVENT.<br />
+            EDITORIAL.
+          </h1>
+
+          <div class="flex items-center justify-between gap-4 border-t border-line pt-6">
+            <a href="#arbeiten" class="font-mono text-xs font-bold uppercase tracking-[0.12em] bg-acid text-accentink px-6 py-3 hover:opacity-85 transition-opacity">
+              ARBEITEN ↓
+            </a>
+            <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">2026</span>
+          </div>
+        </div>
+
+        <!-- Right: Dominant Hero Image -->
+        <div class="lg:col-span-7 bg-surface flex flex-col">
+          <div class="relative aspect-[4/3] lg:aspect-auto lg:min-h-[540px] lg:flex-1 overflow-hidden bg-surface">
+            <img
+              id="hero-img"
+              src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=1400&q=85"
+              alt="Dynamische Laufaufnahme von Benni_mit_i"
+              class="w-full h-full object-cover"
+              fetchpriority="high"
+              onerror="this.onerror=null; this.src='https://placehold.co/1400x950/141414/F2F2EE?text=BENNI_MIT_I';"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PORTFOLIO GALLERY ================= -->
+    <section id="arbeiten" class="border-b-2 border-line">
+      <!-- Sticky Filter Bar -->
+      <div class="border-b border-line bg-canvas sticky top-14 z-30">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+          <div id="filter-bar" role="tablist" aria-label="Arbeiten filtern" class="flex overflow-x-auto font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+            <!-- Rendered by JS -->
+          </div>
+          <div id="works-count" class="hidden sm:block font-mono text-[11px] uppercase tracking-[0.1em] text-muted py-3">
+            00 / 00
+          </div>
+        </div>
+      </div>
+
+      <!-- Asymmetric Grid -->
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div id="gallery-grid" class="flex flex-wrap items-start gap-4 sm:gap-6">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ÜBER ================= -->
+    <section id="ueber" class="border-b-2 border-line bg-surface">
+      <div class="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-line">
+        <div class="p-6 sm:p-10 flex flex-col justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">01 / FOKUS</span>
+          <h2 class="font-display font-bold text-2xl uppercase tracking-[-0.02em]">Sport · Event · Editorial</h2>
+        </div>
+
+        <div class="p-6 sm:p-10 flex flex-col justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">02 / ORT</span>
+          <h2 class="font-display font-bold text-2xl uppercase tracking-[-0.02em]">Leipzig / DACH</h2>
+        </div>
+
+        <div class="p-6 sm:p-10 flex flex-col justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">03 / FORMAT</span>
+          <h2 class="font-display font-bold text-2xl uppercase tracking-[-0.02em]">SOCIAL</h2>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KONTAKT ================= -->
+    <section id="kontakt" class="border-b-2 border-line">
+      <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12">
+        <!-- Left Info Block -->
+        <div class="lg:col-span-5 p-6 sm:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-line flex flex-col justify-between gap-10">
+          <div>
+            <span class="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted mb-4">04 / KONTAKT</span>
+            <h2 class="font-display font-bold text-4xl sm:text-5xl leading-[0.92] tracking-[-0.04em] uppercase">
+              ANFRAGE<br />SENDEN.
+            </h2>
+          </div>
+
+          <div class="font-mono text-xs uppercase tracking-[0.08em]">
+            <div class="flex flex-wrap gap-2 pt-2">
+              <a href="https://www.instagram.com/Benni_mit_i" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 border border-line hover:bg-acid hover:text-accentink hover:border-acid transition-colors">IG</a>
+              <a href="https://www.linkedin.com/in/Benjamin-kawan-6354b22a3/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 border border-line hover:bg-acid hover:text-accentink hover:border-acid transition-colors">LI</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Form Block (Name, E-Mail, Nachricht) -->
+        <div class="lg:col-span-7 p-6 sm:p-10 lg:p-12 bg-surface">
+          <form id="contact-form" novalidate class="space-y-6">
+            <!-- Spamschutz: für Menschen unsichtbar, nur Bots kreuzen das an -->
+            <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+              <div>
+                <label for="contact-name" class="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted mb-2">NAME *</label>
+                <input
+                  type="text"
+                  id="contact-name"
+                  name="name"
+                  required
+                  autocomplete="name"
+                  placeholder="Dein Name"
+                  class="w-full bg-canvas text-ink border border-line px-4 py-3 font-mono text-sm focus:border-acid outline-none transition-colors"
+                />
+                <p class="field-error hidden mt-1.5 font-mono text-[11px] text-acid">Bitte Namen angeben.</p>
+              </div>
+
+              <div>
+                <label for="contact-email" class="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted mb-2">E-MAIL *</label>
+                <input
+                  type="email"
+                  id="contact-email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  placeholder="name@mail.de"
+                  class="w-full bg-canvas text-ink border border-line px-4 py-3 font-mono text-sm focus:border-acid outline-none transition-colors"
+                />
+                <p class="field-error hidden mt-1.5 font-mono text-[11px] text-acid">Gültige E-Mail erforderlich.</p>
+              </div>
+            </div>
+
+            <div>
+              <label for="contact-message" class="block font-mono text-[11px] uppercase tracking-[0.12em] text-muted mb-2">NACHRICHT *</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                required
+                placeholder="Termin · Ort · Projekt"
+                class="w-full bg-canvas text-ink border border-line px-4 py-3 font-mono text-sm focus:border-acid outline-none resize-y transition-colors"
+              ></textarea>
+              <p class="field-error hidden mt-1.5 font-mono text-[11px] text-acid">Mind. 10 Zeichen.</p>
+            </div>
+
+            <p class="font-mono text-[11px] text-muted">
+              Deine Angaben werden zur Bearbeitung der Anfrage über den Dienst Web3Forms per E-Mail übermittelt. Mehr unter „Datenschutz“ unten auf der Seite.
+            </p>
+
+            <div>
+              <button
+                type="submit"
+                class="w-full sm:w-auto font-mono text-xs font-bold uppercase tracking-[0.14em] bg-acid text-accentink px-10 py-3.5 hover:opacity-85 transition-opacity cursor-pointer"
+              >
+                SENDEN →
+              </button>
+            </div>
+
+            <!-- Confirmation Message -->
+            <div id="form-success" class="hidden border border-acid bg-canvas text-acid p-4 font-mono text-xs font-bold uppercase tracking-[0.08em]" role="status" aria-live="polite">
+              ✓ Anfrage erhalten.
+            </div>
+            <div id="form-error" class="hidden border border-line bg-canvas text-ink p-4 font-mono text-xs" role="alert">
+              Senden hat nicht geklappt. Bitte versuche es erneut.
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-canvas text-muted">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.1em]">
+      <div>© <span id="current-year"></span> BENNI_MIT_I · LEIPZIG</div>
+      <div class="flex items-center gap-6">
+        <button type="button" data-modal-open="impressum" class="hover:text-ink transition-colors cursor-pointer">IMPRESSUM</button>
+        <button type="button" data-modal-open="datenschutz" class="hover:text-ink transition-colors cursor-pointer">DATENSCHUTZ</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= LIGHTBOX MODAL ================= -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="h-full w-full flex flex-col justify-between">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between border-b border-line px-4 sm:px-6 h-14 font-mono text-[11px] font-bold uppercase tracking-[0.1em]">
+        <div class="flex items-center gap-4">
+          <span id="lightbox-counter" class="text-acid">01/08</span>
+          <span id="lightbox-category" class="text-muted">SPORT</span>
+        </div>
+        <button type="button" id="lightbox-close" class="h-full px-5 border-l border-line hover:bg-acid hover:text-accentink transition-colors cursor-pointer" aria-label="Lightbox schließen">
+          ESC ✕
+        </button>
+      </div>
+
+      <!-- Stage -->
+      <div class="relative flex-1 min-h-0 flex items-center justify-center p-4 sm:p-10 bg-surface">
+        <button type="button" id="lightbox-prev" class="hidden sm:flex absolute left-6 z-10 w-12 h-12 items-center justify-center border border-line bg-canvas text-ink font-mono text-lg hover:bg-acid hover:text-accentink hover:border-acid transition-colors cursor-pointer" aria-label="Vorheriges Bild">
+          ←
+        </button>
+
+        <img id="lightbox-img" src="" alt="" class="max-h-full max-w-full object-contain border border-line" />
+
+        <button type="button" id="lightbox-next" class="hidden sm:flex absolute right-6 z-10 w-12 h-12 items-center justify-center border border-line bg-canvas text-ink font-mono text-lg hover:bg-acid hover:text-accentink hover:border-acid transition-colors cursor-pointer" aria-label="Nächstes Bild">
+          →
+        </button>
+      </div>
+
+      <!-- Bottom Meta -->
+      <div class="border-t border-line px-4 sm:px-6 py-4 flex items-center justify-between gap-4 bg-canvas">
+        <div class="flex flex-wrap items-baseline gap-4">
+          <h3 id="lightbox-title" class="font-display font-bold text-xl sm:text-2xl uppercase tracking-[-0.02em]"></h3>
+          <span id="lightbox-meta" class="font-mono text-[11px] uppercase tracking-[0.1em] text-muted"></span>
+        </div>
+        <div class="flex sm:hidden gap-2 font-mono text-xs">
+          <button type="button" id="lightbox-prev-mobile" class="px-3.5 py-2 border border-line bg-surface" aria-label="Vorheriges Bild">←</button>
+          <button type="button" id="lightbox-next-mobile" class="px-3.5 py-2 border border-line bg-surface" aria-label="Nächstes Bild">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LEGAL MODAL ================= -->
+  <div id="info-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-canvas text-ink border border-line p-6 sm:p-8">
+      <div class="flex items-start justify-between gap-4 border-b border-line pb-4 mb-5">
+        <h3 id="modal-title" class="font-display font-bold text-2xl uppercase tracking-[-0.02em]"></h3>
+        <button type="button" id="modal-close" class="font-mono text-[11px] font-bold px-3 py-1.5 border border-line hover:bg-acid hover:text-accentink hover:border-acid transition-colors cursor-pointer" aria-label="Dialog schließen">ESC</button>
+      </div>
+      <div id="modal-content" class="font-mono text-xs leading-relaxed text-muted space-y-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // Die Bilddaten liegen in data/works.json und werden über admin.html gepflegt.
+    let WORKS_DATA = [];
+    function ratioFor(work) {
+      if (work.width && work.height) return work.width / work.height;
+      const [w, h] = (work.aspectRatio?.match(/\d+/g) || [4, 3]).map(Number);
+      return w / h;
+    }
+
+    function esc(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    let CATEGORIES = ['ALLE'];
+    let activeCategory = 'ALLE';
+    let filteredWorks = [];
+    let currentLightboxIndex = -1;
+
+    // DOM References
+    const htmlEl = document.documentElement;
+    const filterBar = document.getElementById('filter-bar');
+    const galleryGrid = document.getElementById('gallery-grid');
+    const worksCount = document.getElementById('works-count');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxTitle = document.getElementById('lightbox-title');
+    const lightboxMeta = document.getElementById('lightbox-meta');
+    const lightboxCategory = document.getElementById('lightbox-category');
+    const lightboxCounter = document.getElementById('lightbox-counter');
+    const infoModal = document.getElementById('info-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalContent = document.getElementById('modal-content');
+
+    document.getElementById('current-year').textContent = String(new Date().getFullYear());
+
+    // ================= THEME TOGGLE (DARK DEFAULT + OPTIONAL LIGHT) =================
+    function syncThemeLabels() {
+      const currentTheme = htmlEl.getAttribute('data-theme') || 'dark';
+      const nextLabel = currentTheme === 'dark' ? 'LIGHT' : 'DARK';
+      document.querySelectorAll('.theme-label').forEach((el) => {
+        el.textContent = nextLabel;
+      });
+    }
+
+    function toggleTheme() {
+      const currentTheme = htmlEl.getAttribute('data-theme') || 'dark';
+      const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+      htmlEl.setAttribute('data-theme', nextTheme);
+      try {
+        localStorage.setItem('mv-theme', nextTheme);
+      } catch (e) {}
+      syncThemeLabels();
+    }
+
+    document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+    syncThemeLabels();
+
+    // ================= MOBILE MENU =================
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const expanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true';
+      mobileMenuBtn.setAttribute('aria-expanded', String(!expanded));
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    // ================= FILTER & GALLERY =================
+   
+    // "ALLE" zeigt 7 zufällige Bilder aus diesen Kategorien
+    const MIX_CATEGORIES = ['EVENT', 'COMMUNITY', 'PERSONA'];
+    let mixSelection = null;
+
+    function getMix() {
+      if (mixSelection) return mixSelection; // bleibt bis zum Neuladen gleich
+      const pool = WORKS_DATA.filter((w) => MIX_CATEGORIES.includes(w.category.trim().toUpperCase()));
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      // falls keine Kategorie passt: aus allen Bildern wählen
+      mixSelection = (pool.length ? pool : WORKS_DATA).slice(0, 7);
+      return mixSelection;
+    }
+    
+    function renderFilters() {
+      filterBar.innerHTML = '';
+      CATEGORIES.forEach((cat) => {
+        const isActive = cat === activeCategory;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.textContent = cat;
+        btn.className = [
+          'px-5 py-3.5 border-r border-line whitespace-nowrap cursor-pointer transition-colors',
+          isActive
+            ? 'bg-acid text-accentink'
+            : 'bg-canvas text-ink hover:bg-surface hover:text-acid'
+        ].join(' ');
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          filteredWorks = cat === 'ALLE'
+            ? getMix()
+            : WORKS_DATA.filter((w) => w.category === cat);
+          renderFilters();
+          renderGallery();
+        });
+        filterBar.appendChild(btn);
+      });
+    }
+
+    function renderGallery() {
+      galleryGrid.innerHTML = '';
+      worksCount.textContent = `${String(filteredWorks.length).padStart(2, '0')} / ${String(WORKS_DATA.length).padStart(2, '0')}`;
+
+      filteredWorks.forEach((work, index) => {
+        const article = document.createElement('article');
+        article.className = 'work-card border border-line bg-surface';
+        article.style.setProperty('--r', ratioFor(work));
+
+        article.innerHTML = `
+          <button
+            type="button"
+            class="group block w-full text-left cursor-pointer"
+            aria-label="${esc(work.title)} öffnen"
+          >
+            <div class="work-frame overflow-hidden border-b border-line bg-canvas">
+              <img
+                src="${esc(work.thumb)}"
+                alt="${esc(work.alt)}"
+                loading="lazy"
+                class="work-img w-full h-full object-cover"
+                onerror="this.src='https://placehold.co/1000x800/141414/F2F2EE?text=${encodeURIComponent(work.title).replace(/'/g, '%27')}';"
+              />
+            </div>
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors group-hover:bg-acid group-hover:text-accentink">
+              <span class="truncate max-w-full font-bold">${esc(work.title)}</span>
+              <span class="shrink-0 text-muted group-hover:text-accentink">${esc(work.category)} / ${esc(work.year)}</span>
+            </div>
+          </button>
+        `;
+
+        article.querySelector('button').addEventListener('click', () => openLightbox(index));
+        galleryGrid.appendChild(article);
+      });
+    }
+
+    // ================= LIGHTBOX =================
+    function openLightbox(index) {
+      currentLightboxIndex = index;
+      updateLightbox();
+      lightbox.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+      document.getElementById('lightbox-close').focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+      currentLightboxIndex = -1;
+    }
+
+    function navigateLightbox(step) {
+      if (currentLightboxIndex < 0 || filteredWorks.length === 0) return;
+      currentLightboxIndex = (currentLightboxIndex + step + filteredWorks.length) % filteredWorks.length;
+      updateLightbox();
+    }
+
+    function updateLightbox() {
+      const work = filteredWorks[currentLightboxIndex];
+      if (!work) return;
+      lightboxImg.src = work.full;
+      lightboxImg.alt = work.alt;
+      lightboxTitle.textContent = work.title;
+      lightboxCategory.textContent = work.category;
+      lightboxMeta.textContent = `${work.category} / ${work.year}`;
+      lightboxCounter.textContent = `${String(currentLightboxIndex + 1).padStart(2, '0')}/${String(filteredWorks.length).padStart(2, '0')}`;
+    }
+
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+    document.getElementById('lightbox-prev').addEventListener('click', () => navigateLightbox(-1));
+    document.getElementById('lightbox-next').addEventListener('click', () => navigateLightbox(1));
+    document.getElementById('lightbox-prev-mobile').addEventListener('click', () => navigateLightbox(-1));
+    document.getElementById('lightbox-next-mobile').addEventListener('click', () => navigateLightbox(1));
+
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') navigateLightbox(1);
+        if (e.key === 'ArrowLeft') navigateLightbox(-1);
+      } else if (!infoModal.classList.contains('hidden') && e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // ================= LEGAL MODALS =================
+    const MODAL_CONTENT = {
+      impressum: {
+        title: 'Impressum',
+        html: `
+          <p><strong class="text-ink">Angaben gemäß § 5 DDG</strong><br />BENNI_MIT_I · Fotografie<br /> Leipzig</p>
+          <p>Alle Bildrechte liegen bei BENNI_MIT_I.</p>
+        `
+      },
+      datenschutz: {
+        title: 'Datenschutz',
+        html: `
+          <p><strong class="text-ink">Kontaktformular</strong><br />Name, E-Mail-Adresse und Nachricht werden nur zur Bearbeitung der Anfrage verwendet und über den Dienst Web3Forms (Web3Creative, Indien) per E-Mail übermittelt. Dabei werden Daten außerhalb der EU verarbeitet.</p>
+          <p><strong class="text-ink">Hosting und externe Inhalte</strong><br />Die Website wird über GitHub Pages (GitHub, Inc., USA) bereitgestellt. Schriften (Google Fonts) und Skripte (Tailwind CDN) werden von externen Servern geladen, dabei wird Ihre IP-Adresse übertragen.</p>
+          <p><strong class="text-ink">Ihre Rechte</strong><br />Sie können Auskunft, Berichtigung oder Löschung Ihrer Daten verlangen und sich bei einer Datenschutzaufsichtsbehörde beschweren.</p>
+        `
+      }
+    };
+
+    function openModal(key) {
+      const data = MODAL_CONTENT[key];
+      if (!data) return;
+      modalTitle.textContent = data.title;
+      modalContent.innerHTML = data.html;
+      infoModal.classList.remove('hidden');
+      infoModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+      infoModal.classList.add('hidden');
+      infoModal.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    document.querySelectorAll('[data-modal-open]').forEach((btn) => {
+      btn.addEventListener('click', () => openModal(btn.dataset.modalOpen));
+    });
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    infoModal.addEventListener('click', (e) => {
+      if (e.target === infoModal) closeModal();
+    });
+
+    // ================= CONTACT FORM =================
+    const contactForm = document.getElementById('contact-form');
+    const formSuccess = document.getElementById('form-success');
+
+    // Access Key von https://web3forms.com hier eintragen (darf öffentlich sein)
+    const WEB3FORMS_KEY = 'd07fca9a-28fc-4948-b6ef-504abb51dec1';
+    const formError = document.getElementById('form-error');
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const toggleErr = (input, show) => {
+        const err = input.closest('div').querySelector('.field-error');
+        if (err) err.classList.toggle('hidden', !show);
+      };
+
+      const nameInput = document.getElementById('contact-name');
+      const emailInput = document.getElementById('contact-email');
+      const msgInput = document.getElementById('contact-message');
+
+      const nameOk = nameInput.value.trim().length >= 2;
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailInput.value.trim());
+      const msgOk = msgInput.value.trim().length >= 10;
+
+      toggleErr(nameInput, !nameOk);
+      toggleErr(emailInput, !emailOk);
+      toggleErr(msgInput, !msgOk);
+
+      if (!(nameOk && emailOk && msgOk) || submitBtn.disabled) return;
+
+      formSuccess.classList.add('hidden');
+      formError.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'SENDET …';
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: 'Neue Anfrage über die Website',
+            name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            message: msgInput.value.trim(),
+            botcheck: contactForm.elements.botcheck.checked
+          })
+        });
+        const result = await res.json();
+        if (!res.ok || !result.success) throw new Error(result.message);
+        formSuccess.classList.remove('hidden');
+        contactForm.reset();
+        setTimeout(() => formSuccess.classList.add('hidden'), 6000);
+      } catch (err) {
+        // Eingaben bleiben erhalten, damit nichts verloren geht
+        formError.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'SENDEN →';
+      }
+    });
+
+    // Initialize
+    fetch('data/works.json', { cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        WORKS_DATA = data.works;
+        filteredWorks = getMix();
+        CATEGORIES = ['ALLE', ...data.categories];
+        if (data.hero) document.getElementById('hero-img').src = data.hero;
+        renderFilters();
+        renderGallery();
+      })
+      .catch(() => {
+        galleryGrid.innerHTML = '<p class="w-full font-mono text-xs text-muted">Galerie konnte nicht geladen werden.</p>';
+      });
+  </script>
+</body>
+</html>
