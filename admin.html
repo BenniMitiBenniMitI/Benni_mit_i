@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com; img-src blob: https:">
+<title>Bilder verwalten</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0D0D0D;color:#F2F2EE;font:14px/1.5 system-ui,sans-serif}
+  main{max-width:860px;margin:0 auto;padding:24px 16px 120px}
+  h1,h2{text-transform:uppercase;letter-spacing:-.02em}
+  h2{font-size:15px;margin:32px 0 12px;border-bottom:1px solid #2E2E2E;padding-bottom:6px}
+  input,select,button{font:inherit;color:inherit;background:#141414;border:1px solid #2E2E2E;padding:9px 10px}
+  input,select{width:100%;min-width:0}
+  button{cursor:pointer;font-weight:700}
+  button:hover{border-color:#C8FF00}
+  button.primary{background:#C8FF00;color:#0D0D0D;border-color:#C8FF00}
+  button:disabled{opacity:.4;cursor:default}
+  :focus-visible{outline:2px solid #C8FF00}
+  label{display:block;color:#9E9E98;font-size:12px;margin-bottom:10px}
+  .hint{color:#9E9E98;font-size:12px}
+  #drop{display:block;border:2px dashed #2E2E2E;padding:36px 16px;text-align:center;color:#F2F2EE;font-size:15px;cursor:pointer}
+  #drop.over,#drop:focus-within{border-color:#C8FF00}
+  .item{display:grid;grid-template-columns:96px 1fr;gap:12px;border:1px solid #2E2E2E;padding:10px;margin-bottom:8px}
+  .item img{width:96px;height:96px;object-fit:cover}
+  .fields{display:grid;grid-template-columns:2fr 1.3fr 90px;gap:6px}
+  .row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+  .row button{padding:4px 10px;font-size:12px}
+  .chip{border:1px solid #2E2E2E;padding:4px 4px 4px 10px;display:flex;gap:8px;align-items:center}
+  #bar{position:fixed;bottom:0;left:0;right:0;background:#141414;border-top:2px solid #2E2E2E;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  [hidden]{display:none!important}
+  @media(max-width:560px){.fields{grid-template-columns:1fr}.item{grid-template-columns:72px 1fr}.item img{width:72px;height:72px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bilder verwalten</h1>
+
+  <form id="login">
+    <p class="hint">Einmal mit GitHub verbinden. Die Angaben stehen in der Anleitung.</p>
+    <label>GitHub-Benutzername<input id="owner" required autocomplete="username"></label>
+    <label>Name des Repositorys<input id="repo" required></label>
+    <label>Zugangsschlüssel (Token)<input id="token" type="password" required autocomplete="current-password"></label>
+    <label><input type="checkbox" id="remember" style="width:auto"> Auf diesem Gerät angemeldet bleiben (nur auf eigenen Geräten)</label>
+    <button class="primary">Verbinden</button>
+  </form>
+
+  <div id="app" hidden>
+    <h2>Kategorien</h2>
+    <div class="row" id="cats"></div>
+    <div class="row"><input id="newcat" placeholder="Neue Kategorie" style="max-width:240px"><button type="button" id="addcat">Hinzufügen</button></div>
+
+    <h2>Neue Bilder</h2>
+    <label id="drop">JPEGs hierher ziehen oder antippen<input type="file" id="files" accept="image/jpeg" multiple style="position:absolute;opacity:0;width:1px"></label>
+    <div id="queue"></div>
+
+    <h2>Auf der Website</h2>
+    <div id="list"></div>
+    <p><button type="button" id="logout">Abmelden</button></p>
+  </div>
+</main>
+<div id="bar" hidden><span id="status" role="status"></span><button class="primary" id="publish" disabled>Veröffentlichen</button></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const DATA_PATH = 'data/works.json';
+let cfg, branch, data, loadedText, queue = [], dirty = false, busy = false;
+
+const store = (s) => { try { return s(); } catch (e) { return null; } };
+const status = (msg) => { $('status').textContent = msg; };
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+async function gh(path, { method = 'GET', body, raw = false } = {}) {
+  const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}${path}`, {
+    method,
+    cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + cfg.token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' },
+    body: body && JSON.stringify(body)
+  });
+  if (!res.ok) {
+    const hints = { 401: 'Token ungültig oder abgelaufen.', 403: 'Keine Berechtigung. Hat der Token „Contents: Read and write“?', 404: 'Nicht gefunden. Benutzername, Repository und Token-Zugriff prüfen.' };
+    throw new Error(hints[res.status] || `GitHub-Fehler ${res.status}`);
+  }
+  return raw ? res.text() : res.json();
+}
+
+const headSha = async () => (await gh(`/git/ref/heads/${encodeURIComponent(branch)}`)).object.sha;
+const readData = (ref) => gh(`/contents/${DATA_PATH}?ref=${ref}`, { raw: true });
+
+async function connect() {
+  status('Verbinde …');
+  $('bar').hidden = false;
+  branch = (await gh('')).default_branch;
+  loadedText = await readData(await headSha());
+  data = JSON.parse(loadedText);
+  dirty = false;
+  $('login').hidden = true;
+  $('app').hidden = false;
+  status('Bereit');
+  render();
+}
+
+// ---------- Bildoptimierung ----------
+function resize(source, maxEdge) {
+  const scale = Math.min(1, maxEdge / Math.max(source.width, source.height));
+  const w = Math.round(source.width * scale), h = Math.round(source.height * scale);
+  let current = source;
+  // schrittweise halbieren ergibt schärfere Ergebnisse
+  while (current.width / 2 > w) current = draw(current, Math.round(current.width / 2), Math.round(current.height / 2));
+  return draw(current, w, h);
+}
+function draw(source, w, h) {
+  const canvas = el('canvas', { width: w, height: h });
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, w, h);
+  return canvas;
+}
+const toBlob = (canvas, type, q) => new Promise((ok, fail) => canvas.toBlob((b) => b ? ok(b) : fail(new Error('Bild zu groß')), type, q));
+async function encode(canvas, quality) {
+  const webp = await toBlob(canvas, 'image/webp', quality);
+  // Manche Browser (v. a. Safari) können kein WebP erzeugen
+  return webp.type === 'image/webp' ? webp : toBlob(canvas, 'image/jpeg', quality);
+}
+
+async function optimize(file) {
+  // Neu kodieren entfernt EXIF-Daten (auch GPS); die Drehung wird vorher angewendet
+  const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  const large = resize(bitmap, 2560);
+  const full = await encode(large, 0.84);
+  const thumb = await encode(resize(large, 1600), 0.8);
+  bitmap.close();
+  return { full, thumb, width: large.width, height: large.height };
+}
+
+async function addFiles(files) {
+  if (busy) return;
+  busy = true; update();
+  const failed = [];
+  for (const file of files) {
+    if (file.type !== 'image/jpeg') { failed.push(file.name); continue; }
+    status(`Optimiere ${file.name} …`);
+    try {
+      const result = await optimize(file);
+      const title = file.name.replace(/\.jpe?g$/i, '').replace(/[_-]+/g, ' ').trim();
+      queue.push({ ...result, title, category: data.categories[0], year: new Date(file.lastModified).getFullYear(), size: file.size, preview: URL.createObjectURL(result.thumb) });
+      render();
+    } catch (e) { failed.push(file.name); }
+  }
+  busy = false; update();
+  if (failed.length) status('Nicht verarbeitet (nur JPEG): ' + failed.join(', '));
+}
+
+// ---------- Oberfläche ----------
+function update() {
+  const changed = dirty || queue.length > 0;
+  $('publish').disabled = busy || !changed;
+  $('app').inert = busy && $('publish').dataset.running === '1';
+  if (!busy) status(queue.length ? `${queue.length} neue(s) Bild(er) bereit` : changed ? 'Änderungen noch nicht veröffentlicht' : 'Bereit');
+}
+
+function fields(work, isNew) {
+  const changed = () => { if (!isNew) dirty = true; update(); };
+  const title = el('input', { value: work.title, ariaLabel: 'Titel', placeholder: 'Titel' });
+  title.oninput = () => { work.title = title.value; work.alt = title.value; changed(); };
+  const cat = el('select', { ariaLabel: 'Kategorie' }, ...data.categories.map((c) => el('option', { value: c, textContent: c })));
+  cat.value = work.category;
+  cat.onchange = () => { work.category = cat.value; changed(); renderCats(); };
+  const year = el('input', { type: 'number', value: work.year, ariaLabel: 'Jahr' });
+  year.oninput = () => { work.year = Number(year.value); changed(); };
+  return el('div', { className: 'fields' }, title, cat, year);
+}
+
+const button = (textContent, onclick, disabled = false) => el('button', { type: 'button', textContent, onclick, disabled });
+
+function renderCats() {
+  $('cats').replaceChildren(...data.categories.map((c) => {
+    const used = [...data.works, ...queue].some((w) => w.category === c);
+    const remove = button('✕', () => { data.categories = data.categories.filter((x) => x !== c); dirty = true; render(); }, used || data.categories.length === 1);
+    remove.title = used ? 'Wird noch von Bildern verwendet' : 'Kategorie löschen';
+    remove.ariaLabel = `Kategorie ${c} löschen`;
+    return el('span', { className: 'chip' }, c, remove);
+  }));
+}
+
+function render() {
+  renderCats();
+  $('queue').replaceChildren(...queue.map((item, i) => el('div', { className: 'item' },
+    el('img', { src: item.preview, alt: '' }),
+    el('div', {}, fields(item, true), el('div', { className: 'row' },
+      el('span', { className: 'hint', textContent: `${(item.size / 1e6).toFixed(1)} MB → ${((item.full.size + item.thumb.size) / 1e6).toFixed(1)} MB` }),
+      button('Entfernen', () => { URL.revokeObjectURL(item.preview); queue.splice(i, 1); render(); })
+    )))));
+
+  const move = (i, step) => { const [w] = data.works.splice(i, 1); data.works.splice(i + step, 0, w); dirty = true; render(); };
+  $('list').replaceChildren(...data.works.map((work, i) => {
+    const src = work.thumb.startsWith('http') ? work.thumb : `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${branch}/${work.thumb}`;
+    const isHero = data.hero === work.full;
+    return el('div', { className: 'item' },
+      el('img', { src, alt: '', loading: 'lazy' }),
+      el('div', {}, fields(work, false), el('div', { className: 'row' },
+        button('↑', () => move(i, -1), i === 0),
+        button('↓', () => move(i, 1), i === data.works.length - 1),
+        button(isHero ? '★ Titelbild' : '☆ Als Titelbild', () => { data.hero = isHero ? null : work.full; dirty = true; render(); }),
+        button('Löschen', () => {
+          if (!confirm(`„${work.title}“ von der Website löschen?`)) return;
+          data.works.splice(i, 1);
+          if (isHero) data.hero = null;
+          dirty = true; render();
+        })
+      )));
+  }));
+  update();
+}
+
+// ---------- Veröffentlichen ----------
+const toBase64 = (blob) => new Promise((ok, fail) => {
+  const reader = new FileReader();
+  reader.onload = () => ok(reader.result.split(',')[1]);
+  reader.onerror = () => fail(reader.error);
+  reader.readAsDataURL(blob);
+});
+const localPaths = (d) => d.works.flatMap((w) => [w.thumb, w.full]).filter((p) => p.startsWith('images/'));
+
+async function publish() {
+  busy = true; $('publish').dataset.running = '1'; update();
+  try {
+    status('Prüfe Stand …');
+    const parent = await headSha();
+    if (await readData(parent) !== loadedText) throw new Error('Die Galerie wurde woanders geändert. Bitte Seite neu laden.');
+
+    const tree = [], added = [];
+    const upload = async (path, blob) => {
+      const { sha } = await gh('/git/blobs', { method: 'POST', body: { content: await toBase64(blob), encoding: 'base64' } });
+      tree.push({ path, mode: '100644', type: 'blob', sha });
+    };
+    for (const [i, item] of queue.entries()) {
+      status(`Lade Bild ${i + 1} von ${queue.length} hoch …`);
+      const id = `${Date.now().toString(36)}-${i}-${Math.random().toString(36).slice(2, 6)}`;
+      const ext = (b) => b.type === 'image/webp' ? 'webp' : 'jpg';
+      const full = `images/${id}.${ext(item.full)}`, thumb = `images/${id}-small.${ext(item.thumb)}`;
+      await upload(full, item.full);
+      await upload(thumb, item.thumb);
+      const title = item.title.trim() || 'Ohne Titel';
+      added.push({ id, title, category: item.category, year: item.year, alt: title, width: item.width, height: item.height, thumb, full });
+    }
+
+    status('Speichere Galerie …');
+    const next = { ...data, works: [...added, ...data.works] };
+    const text = JSON.stringify(next, null, 2);
+    tree.push({ path: DATA_PATH, mode: '100644', type: 'blob', content: text });
+
+    // gelöschte Bilddateien auch aus dem Repository entfernen
+    const base = (await gh(`/git/commits/${parent}`)).tree.sha;
+    const keep = new Set(localPaths(next));
+    const removed = localPaths(JSON.parse(loadedText)).filter((p) => !keep.has(p));
+    if (removed.length) {
+      const existing = new Set((await gh(`/git/trees/${base}?recursive=1`)).tree.map((t) => t.path));
+      for (const path of removed) if (existing.has(path)) tree.push({ path, mode: '100644', type: 'blob', sha: null });
+    }
+
+    const newTree = await gh('/git/trees', { method: 'POST', body: { base_tree: base, tree } });
+    const commit = await gh('/git/commits', { method: 'POST', body: { message: 'Galerie aktualisiert', tree: newTree.sha, parents: [parent] } });
+    await gh(`/git/refs/heads/${encodeURIComponent(branch)}`, { method: 'PATCH', body: { sha: commit.sha } });
+
+    data = next; loadedText = text; dirty = false;
+    queue.forEach((q) => URL.revokeObjectURL(q.preview));
+    queue = [];
+    busy = false; delete $('publish').dataset.running;
+    render();
+    status('Veröffentlicht. In etwa 1–2 Minuten auf der Website sichtbar.');
+  } catch (e) {
+    busy = false; delete $('publish').dataset.running;
+    update();
+    status('Fehler: ' + e.message);
+  }
+}
+
+// ---------- Ereignisse ----------
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  cfg = { owner: $('owner').value.trim(), repo: $('repo').value.trim(), token: $('token').value.trim() };
+  try {
+    await connect();
+    store(() => ($('remember').checked ? localStorage : sessionStorage).setItem('gallery-login', JSON.stringify(cfg)));
+  } catch (err) { status('Fehler: ' + err.message); }
+};
+$('logout').onclick = () => { store(() => { localStorage.removeItem('gallery-login'); sessionStorage.removeItem('gallery-login'); }); location.reload(); };
+$('addcat').onclick = () => {
+  const name = $('newcat').value.trim().toUpperCase();
+  if (!name || name === 'ALLE' || data.categories.includes(name)) return;
+  data.categories.push(name); $('newcat').value = ''; dirty = true; render();
+};
+$('newcat').onkeydown = (e) => { if (e.key === 'Enter') $('addcat').click(); };
+$('files').onchange = (e) => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragover', 'drop'].forEach((type) => window.addEventListener(type, (e) => e.preventDefault()));
+$('drop').ondragover = () => $('drop').classList.add('over');
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = (e) => { e.preventDefault(); $('drop').classList.remove('over'); addFiles([...e.dataTransfer.files]); };
+$('publish').onclick = publish;
+window.onbeforeunload = (e) => { if (dirty || queue.length) e.preventDefault(); };
+
+if (location.hostname.endsWith('.github.io')) {
+  $('owner').value = location.hostname.split('.')[0];
+  $('repo').value = location.pathname.split('/').filter(Boolean).length > 1 ? location.pathname.split('/')[1] : location.hostname;
+}
+const saved = store(() => JSON.parse(localStorage.getItem('gallery-login') || sessionStorage.getItem('gallery-login')));
+if (saved) { cfg = saved; connect().catch((e) => status('Fehler: ' + e.message)); }
+</script>
+</body>
+</html>
